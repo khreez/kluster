@@ -54,7 +54,7 @@ See proposal.md for motivation and specs/external-secrets/spec.md for requiremen
 
 ### Helm values
 
-- Chart `oci://ghcr.io/external-secrets/charts/external-secrets`, tag `2.15.0`, following the repository's OCIRepository pattern. Use a newer release if one is current at implementation, after checking its notes.
+- Chart `oci://ghcr.io/external-secrets/charts/external-secrets`, tag `2.15.0`, following the repository's OCIRepository pattern. Confirmed at implementation (2026-11-29): 2.15.0 is the latest release, its support table lists Kubernetes 1.37, its notes contain no 1Password SDK change, and the tag resolves in the OCI registry.
 - `crds.annotations: helm.sh/resource-policy: keep`. Without it, an uninstall deletes the ExternalSecret CRD, then every ExternalSecret, then every Secret they own.
 - `certController` stays enabled, so there is no dependency on cert-manager.
 - `serviceMonitor.enabled: true` with `additionalLabels: release: kube-prometheus-stack`.

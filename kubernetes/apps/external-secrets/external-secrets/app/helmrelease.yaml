@@ -1,0 +1,24 @@
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: external-secrets
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: external-secrets
+  interval: 1h
+  values:
+    crds:
+      annotations:
+        # Keep CRDs on uninstall; deleting them would delete every ExternalSecret and its Secret.
+        helm.sh/resource-policy: keep
+    deploymentAnnotations:
+      secret.reloader.stakater.com/reload: onepassword-token
+    resources:
+      limits:
+        memory: 512Mi
+    serviceMonitor:
+      enabled: true
+      additionalLabels:
+        release: kube-prometheus-stack

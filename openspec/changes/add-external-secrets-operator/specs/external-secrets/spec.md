@@ -51,9 +51,9 @@ The 1Password credential MUST be stored in Git only in SOPS-encrypted form, and 
 
 #### Scenario: Cluster rebuild
 
-- **GIVEN** a rebuilt cluster with the age key available
+- **GIVEN** a cluster re-created with `task bootstrap:talos` and `task bootstrap:apps`, with the age key available
 - **WHEN** Flux reconciles the repository
-- **THEN** the credential Secret is created without a manual step
+- **THEN** the operator, store and credential Secret are created without a manual step or a change under `bootstrap/`
 
 ### Requirement: Changed values are refreshed
 

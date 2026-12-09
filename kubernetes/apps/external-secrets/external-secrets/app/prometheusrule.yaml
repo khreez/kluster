@@ -1,0 +1,20 @@
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: external-secrets
+  labels:
+    release: kube-prometheus-stack
+spec:
+  groups:
+    - name: external-secrets
+      rules:
+        - alert: ExternalSecretNotReady
+          # The ExternalSecret's namespace is in exported_namespace; namespace is the scrape target's.
+          expr: externalsecret_status_condition{condition="Ready",status="False"} == 1
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: ExternalSecret {{ $labels.exported_namespace }}/{{ $labels.name }} is not Ready
+            description: ExternalSecret {{ $labels.exported_namespace }}/{{ $labels.name }} has not been Ready for 10 minutes. Its Secret keeps its last synced data.

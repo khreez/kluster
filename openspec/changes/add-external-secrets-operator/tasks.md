@@ -56,9 +56,9 @@ Each task takes 2 hours or less, excluding waiting time. Tasks marked **(user)**
 ## 4. Smoke test
 
 - [x] 4.1 Add `external-secrets/smoke/` with `smoke-allowed` (namespace `external-secrets`), `smoke-missing` (namespace `external-secrets`, referencing a field that does not exist in the smoke item) and `smoke-denied` (namespace `default`), and the `external-secrets-smoke` Kustomization with `dependsOn: external-secrets-store`, `wait: false` and no `targetNamespace`. Validate: `kustomize build` shows each ExternalSecret in its own namespace.
-- [ ] 4.2 **(user)** Merge the change. Validate: `smoke-allowed` is Ready and its Secret has the expected key name; `smoke-missing` and `smoke-denied` are not Ready and have no Secret.
-- [ ] 4.3 **(user)** Wait for the alert. Validate: a Discord alert that names `smoke-denied` arrives within 15 minutes.
-- [ ] 4.4 **(user)** Remove `smoke-missing` and `smoke-denied` through Git, promptly, since failing ExternalSecrets retry against the daily request limit. Validate: both ExternalSecrets are gone and their alerts resolve in Discord.
+- [x] 4.2 **(user)** Merge the change. Validate: `smoke-allowed` is Ready and its Secret has the expected key name; `smoke-missing` and `smoke-denied` are not Ready and have no Secret.
+- [x] 4.3 **(user)** Wait for the alert. Validate: a Discord alert that names `smoke-denied` arrives within 15 minutes.
+- [x] 4.4 **(user)** Remove `smoke-missing` and `smoke-denied` through Git, promptly, since failing ExternalSecrets retry against the daily request limit. Validate: both ExternalSecrets are gone and their alerts resolve in Discord.
 - [ ] 4.5 **(user)** Change the dummy value in 1Password and request a sync by changing an annotation on `smoke-allowed`. Validate: the Secret's `resourceVersion` changes and the ExternalSecret stays Ready.
 - [ ] 4.6 **(user)** Leave `smoke-allowed` untouched for at least 6 hours. Validate: its `status.refreshTime` advances without a requested sync.
 

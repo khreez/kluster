@@ -46,7 +46,7 @@ Each task takes 2 hours or less, excluding waiting time. Tasks marked **(user)**
   5. After committing and before pushing: `git log -p origin/main..HEAD | grep -c 'ops_'` prints `0`, and `git status --short --ignored kubernetes/apps/external-secrets/` lists no swap, backup or `*.decrypted~*` file.
 
   Validate: every check in steps 4 and 5 passes, and `kustomize build kubernetes/apps/external-secrets/external-secrets/store` lists the Secret with its value still encrypted. No agent reads or decrypts the file.
-- [ ] 3.3 **(user)** Push the branch, open a pull request and merge it once flux-local passes. Then run `task reconcile`, or wait for the next sync.
+- [x] 3.3 **(user)** Push the branch, open a pull request and merge it once flux-local passes. Then run `task reconcile`, or wait for the next sync.
   1. `flux -n external-secrets get ks` shows `external-secrets` and `external-secrets-store` Ready. If the store Kustomization fails with a decryption error, run `kubectl -n external-secrets describe kustomization external-secrets-store`, then stop and fix the file. Do not apply the Secret by hand: the rebuild scenario requires Git alone to be enough.
   2. `kubectl get clustersecretstore onepassword` shows that the store exists.
   3. `kubectl -n external-secrets describe secret onepassword-token` shows key `token` with a non-zero byte size. `describe` shows sizes, not values. Do not use `-o yaml`, `-o json` or a `jsonpath` on `.data`.
@@ -55,7 +55,7 @@ Each task takes 2 hours or less, excluding waiting time. Tasks marked **(user)**
 
 ## 4. Smoke test
 
-- [ ] 4.1 Add `external-secrets/smoke/` with `smoke-allowed` (namespace `external-secrets`), `smoke-missing` (namespace `external-secrets`, referencing a field that does not exist in the smoke item) and `smoke-denied` (namespace `default`), and the `external-secrets-smoke` Kustomization with `dependsOn: external-secrets-store`, `wait: false` and no `targetNamespace`. Validate: `kustomize build` shows each ExternalSecret in its own namespace.
+- [x] 4.1 Add `external-secrets/smoke/` with `smoke-allowed` (namespace `external-secrets`), `smoke-missing` (namespace `external-secrets`, referencing a field that does not exist in the smoke item) and `smoke-denied` (namespace `default`), and the `external-secrets-smoke` Kustomization with `dependsOn: external-secrets-store`, `wait: false` and no `targetNamespace`. Validate: `kustomize build` shows each ExternalSecret in its own namespace.
 - [ ] 4.2 **(user)** Merge the change. Validate: `smoke-allowed` is Ready and its Secret has the expected key name; `smoke-missing` and `smoke-denied` are not Ready and have no Secret.
 - [ ] 4.3 **(user)** Wait for the alert. Validate: a Discord alert that names `smoke-denied` arrives within 15 minutes.
 - [ ] 4.4 **(user)** Remove `smoke-missing` and `smoke-denied` through Git, promptly, since failing ExternalSecrets retry against the daily request limit. Validate: both ExternalSecrets are gone and their alerts resolve in Discord.

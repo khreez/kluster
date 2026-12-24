@@ -19,3 +19,20 @@ spec:
   targetNamespace: external-secrets
   wait: true
   timeout: 10m
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: external-secrets-store
+spec:
+  dependsOn:
+    - name: external-secrets
+  interval: 1h
+  path: ./kubernetes/apps/external-secrets/external-secrets/store
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+  wait: true
+  timeout: 5m

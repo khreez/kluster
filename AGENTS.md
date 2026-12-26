@@ -79,6 +79,45 @@ SOPS rules (`.sops.yaml`):
 
 The age key at `./age.key` is required for all encrypt/decrypt operations. Never commit it. Ensure `~/.config/sops/age/keys.txt` does **not** exist, as it interferes with the repo's age key.
 
+### External Secrets (1Password)
+
+External Secrets Operator (ESO) copies application secrets from the 1Password vault `kluster` into Kubernetes Secrets, through the `ClusterSecretStore` named `onepassword`.
+
+| Mechanism | Use for |
+|---|---|
+| SOPS | Secrets needed before or by ESO: `talsecret`, `sops-age`, `cluster-secrets`, and the 1Password token (`onepassword-token`). Existing application secrets also stay in SOPS until they are migrated. |
+| ESO | Application secrets, once migrated |
+
+ExternalSecret conventions:
+- Add the app's namespace to `conditions.namespaces` in `kubernetes/apps/external-secrets/external-secrets/store/clustersecretstore.yaml`. The store refuses every other namespace.
+- Make the app's Flux Kustomization depend on `external-secrets-store` in namespace `external-secrets`.
+- Set `refreshInterval: 6h`, and list each key under `data` with `remoteRef.key: <item>/<field>`. Do not use `dataFrom`: requests count towards a 1Password limit of 1,000 per day for the whole account.
+- When migrating a SOPS secret, use a new Secret name. ESO would otherwise adopt the existing Secret, and a revert could delete it.
+- Vault, item and field names are public in this repository. Values must never be.
+
+Request a sync without waiting for the refresh interval:
+
+```sh
+kubectl -n <ns> annotate externalsecret <name> force-sync="$(date +%s)" --overwrite
+```
+
+The `ExternalSecretNotReady` alert reports sync failures. Do not rely on the store's status, which is always Ready. Synced Secrets keep their last data during a failure. Fix or revert a failing ExternalSecret promptly, because its retries use up the daily limit.
+
+A DNS or network failure can leave syncing broken until the controller restarts ([external-secrets#6941](https://github.com/external-secrets/external-secrets/issues/6941)). If failures continue after connectivity returns, restart it (untested here):
+
+```sh
+kubectl -n external-secrets rollout restart deployment external-secrets
+```
+
+To rotate the 1Password token, update `store/secret.sops.yaml` through Git. Reloader restarts the controller.
+
+To remove ESO, remove these through Git and wait for each step to finish (only the first step has been tested, with smoke-test ExternalSecrets):
+1. All ExternalSecrets. Their deletion needs a running operator, and deletes the Secrets they own, so move the apps to another source first.
+2. The `external-secrets-store` Kustomization.
+3. The `external-secrets` Kustomization. The CRDs stay on purpose: deleting them deletes every remaining ExternalSecret and its Secret.
+
+The `external-secrets` namespace omits `components/sops`, and its Flux Kustomizations omit `postBuild`, because nothing there uses `cluster-secrets` variables. Add both back if that changes. SOPS decryption works without them.
+
 ### GitOps flow
 
 Flux watches this Git repo and reconciles changes. `kubernetes/flux/cluster/ks.yaml` defines the root `cluster-apps` Kustomization, which reconciles `kubernetes/apps`. Changes pushed to `main` are automatically applied by Flux. Force a reconcile with `task reconcile`.

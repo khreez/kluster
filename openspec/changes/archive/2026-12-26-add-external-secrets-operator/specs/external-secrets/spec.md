@@ -68,7 +68,7 @@ A value changed in 1Password MUST reach the target Secret within 6 hours while 1
 #### Scenario: On-demand refresh
 
 - **GIVEN** a synced ExternalSecret
-- **WHEN** its value is changed in 1Password and the operator requests a sync
+- **WHEN** its value is changed in 1Password and an administrator requests a sync
 - **THEN** the target Secret is updated without waiting for the scheduled refresh
 
 ### Requirement: Synced Secrets survive provider failure

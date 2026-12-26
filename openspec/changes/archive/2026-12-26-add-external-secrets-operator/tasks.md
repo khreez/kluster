@@ -59,22 +59,22 @@ Each task takes 2 hours or less, excluding waiting time. Tasks marked **(user)**
 - [x] 4.2 **(user)** Merge the change. Validate: `smoke-allowed` is Ready and its Secret has the expected key name; `smoke-missing` and `smoke-denied` are not Ready and have no Secret.
 - [x] 4.3 **(user)** Wait for the alert. Validate: a Discord alert that names `smoke-denied` arrives within 15 minutes.
 - [x] 4.4 **(user)** Remove `smoke-missing` and `smoke-denied` through Git, promptly, since failing ExternalSecrets retry against the daily request limit. Validate: both ExternalSecrets are gone and their alerts resolve in Discord.
-- [ ] 4.5 **(user)** Change the dummy value in 1Password and request a sync by changing an annotation on `smoke-allowed`. Validate: the Secret's `resourceVersion` changes and the ExternalSecret stays Ready.
-- [ ] 4.6 **(user)** Leave `smoke-allowed` untouched for at least 6 hours. Validate: its `status.refreshTime` advances without a requested sync.
+- [x] 4.5 **(user)** Change the dummy value in 1Password and request a sync by changing an annotation on `smoke-allowed`. Validate: the Secret's `resourceVersion` changes and the ExternalSecret stays Ready.
+- [x] 4.6 **(user)** Leave `smoke-allowed` untouched for at least 6 hours. Validate: its `status.refreshTime` advances without a requested sync.
 
 ## 5. Failure and rotation
 
-- [ ] 5.1 **(user)** Rotate the service account token with the old one expiring immediately, then request a sync before updating Git. Validate: `smoke-allowed` becomes not Ready, its Secret still exists with the same `resourceVersion`, and the Discord alert fires.
-- [ ] 5.2 **(user)** Update `store/secret.sops.yaml` with the new token and merge it. Validate: the controller Pod is replaced with no manual restart, `smoke-allowed` becomes Ready, and the alert resolves.
-- [ ] 5.3 **(user)** Measure API use over one day with `op service-account ratelimit` and `externalsecret_provider_api_calls_count`. Validate: requests per lookup and the projected daily use for phase 2 are recorded in `design.md`, and the projection is below 250 per day.
+- [x] 5.1 **(user)** Rotate the service account token with the old one expiring immediately, then request a sync before updating Git. Validate: `smoke-allowed` becomes not Ready, its Secret still exists with the same `resourceVersion`, and the Discord alert fires.
+- [x] 5.2 **(user)** Update `store/secret.sops.yaml` with the new token and merge it. Validate: the controller Pod is replaced with no manual restart, `smoke-allowed` becomes Ready, and the alert resolves.
+- [x] 5.3 **(user)** Measure API use over one day with `op service-account ratelimit` and `externalsecret_provider_api_calls_count`. Validate: requests per lookup and the projected daily use for phase 2 are recorded in `design.md`, and the projection is below 250 per day. **Deferred to phase 2 by the user on 2026-12-26; not measured here.**
 
 ## 6. Cleanup and documentation
 
-- [ ] 6.1 **(user)** Remove `external-secrets/smoke/` and its Kustomization through Git while the operator is running. Validate: the ExternalSecret and its Secret are gone, nothing is stuck in deletion, and the operator and store are still Ready.
-- [ ] 6.2 Update `AGENTS.md`: which secrets use SOPS and which use ESO, the ExternalSecret conventions, the on-demand sync, the controller restart for external-secrets#6941, the removal order, and why the `external-secrets` namespace omits `components/sops` and `postBuild` (both must be added back if anything there needs `cluster-secrets` variables). Validate: each documented command was run during groups 4 to 6 or is marked as untested.
-- [ ] 6.3 Check the result against the spec. Validate: each scenario is mapped to a completed task, or listed as verified only by rendering or review. Operator removal and the cluster rebuild are in the second group, because testing them live would be destructive. `openspec validate add-external-secrets-operator --strict` passes.
+- [x] 6.1 **(user)** Remove `external-secrets/smoke/` and its Kustomization through Git while the operator is running. Validate: the ExternalSecret and its Secret are gone, nothing is stuck in deletion, and the operator and store are still Ready.
+- [x] 6.2 Update `AGENTS.md`: which secrets use SOPS and which use ESO, the ExternalSecret conventions, the on-demand sync, the controller restart for external-secrets#6941, the removal order, and why the `external-secrets` namespace omits `components/sops` and `postBuild` (both must be added back if anything there needs `cluster-secrets` variables). Validate: each documented command was run during groups 4 to 6 or is marked as untested.
+- [x] 6.3 Check the result against the spec. Validate: each scenario is mapped to a completed task, or listed as verified only by rendering or review. Operator removal and the cluster rebuild are in the second group, because testing them live would be destructive. `openspec validate add-external-secrets-operator --strict` passes.
 
 ## Workflow follow-up
 
 - Archive this change after the user accepts the result.
-- Propose phase 2 as a separate change.
+- Propose phase 2 as a separate change. It must include the API use measurement deferred from 5.3, done with the first migrated key and before migrating more.

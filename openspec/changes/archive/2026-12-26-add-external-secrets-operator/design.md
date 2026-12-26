@@ -108,15 +108,33 @@ Chosen by the user. external-secrets#6941 and 1Password/onepassword-sdk-go#288 w
 - A changed value arrives through an on-demand sync.
 - A rotated token works after the old one expires, with no manual restart.
 - CRDs carry the keep annotation.
-- API use is measured with `op service-account ratelimit` and `externalsecret_provider_api_calls_count`.
+- API use is measured with `op service-account ratelimit` and `externalsecret_provider_api_calls_count`. Deferred to phase 2.
 
 Checks use Secret metadata (existence, key names, `resourceVersion`). None reads a Secret value. The smoke item holds a dummy value.
+
+### Scenario coverage
+
+| Scenario | Evidence |
+|---|---|
+| Field exists, Field does not exist, Namespace not listed | Task 4.2 |
+| Credential scope | Task 1.2 |
+| Scheduled refresh | Task 4.6, partial: the refresh ran, but no changed value was delivered by it |
+| On-demand refresh | Task 4.5 |
+| 1Password unreachable | Task 5.1, partial: tested with a revoked token, not an outage |
+| Persistent failure | Task 4.3 |
+| Recovery | Tasks 4.4 and 5.2 |
+| Token rotated | Task 5.2 |
+| Helm release removed | Rendering only (task 2.3); a live test would be destructive |
+| Cluster rebuild | Review only; a live test would be destructive |
+| Fresh cluster | Rendering and review only (task 2.3) |
+
+The user accepted the two partial results on 2026-12-26.
 
 ## Risks / Trade-offs
 
 - [SDK stops working after a DNS failure] → Alert within 15 minutes. Restart the controller. Secrets remain in place.
 - [Failing ExternalSecrets use up the daily quota] → Retries ran at about 8.5 per hour each in one report, so five could reach 1,000 per day (*estimate*). The alert fires early. Fix or revert the ExternalSecret promptly.
-- [A lookup costs more than one request] → Measure in phase 1, before phase 2 adds load. Phase 2's projected use must stay below 250 requests per day, a quarter of the account limit, leaving room for retries and other use on the account. At one request per lookup and a 6-hour refresh, that covers about 60 keys.
+- [A lookup costs more than one request] → Not measured in phase 1: the user deferred it to phase 2 on 2026-12-26. Phase 2 must measure requests per lookup with its first migrated key, before migrating more. Phase 2's projected use must stay below 250 requests per day, a quarter of the account limit, leaving room for retries and other use on the account. At one request per lookup and a 6-hour refresh, that covers about 60 keys.
 - [Token expires before rotation] → The alert fires within 15 minutes and Secrets stay in place. Rotate as in tasks 5.1 and 5.2.
 - [1Password is down during a rebuild] → Secrets cannot be created until it returns. Running clusters are unaffected.
 - [age key is lost] → SOPS remains necessary. The user keeps an offline backup of `age.key` outside 1Password.
